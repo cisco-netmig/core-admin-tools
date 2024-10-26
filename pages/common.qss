@@ -1,0 +1,58 @@
+/*---------------------------------------------------------------------------------------------------------------*/
+QMainWindow QWidget {
+    font-family: "Segoe UI";
+    font-size: 10pt;
+}
+QHeaderView::section {
+    background-color: #dadada;
+    color: #000000;
+    text-align: left;
+    border: 1px solid #f0f0f0;
+    font-weight: 500;
+}
+QGroupBox{
+    font-weight: 500;
+}
+QTableView {
+    outline: none;
+    gridline-color: #f0f0f0;
+}
+QTableView::item:!selected:focus {
+    background:transparent;
+}
+QFrame{
+    border: none;
+}
+QLineEdit {
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+}
+QTextEdit {
+    text-align: left;
+    font-weight: 300;
+}
+QPushButton {
+    background-color: #dadada;
+    text-align: center;
+    color: #000000;
+    padding: 3px;
+    border: none;
+    border-radius: 2px;
+}
+QPushButton:hover {
+    background-color: #dadada;
+    border: 1px solid #b9b9b9;
+}
+QMessageBox QPushButton {
+    background-color: #dadada;
+    border-radius: 2px;
+    text-align: center;
+    color: #000000;
+    padding: 3px;
+    width: 100px;
+}
+QMessageBox QPushButton:hover {
+    border: 1px solid #b9b9b9;
+}
+/*---------------------------------------------------------------------------------------------------------------*/
