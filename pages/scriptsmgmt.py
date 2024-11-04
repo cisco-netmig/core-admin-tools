@@ -10,6 +10,7 @@ class Scripts(QtWidgets.QWidget):
     def __init__(self, mainWindowQt):
         super().__init__()
         self.mainWindowQt = mainWindowQt
+        self.setObjectName('ScriptsPage')
         self.PATH_SCRIPTS_DATA = os.path.join(self.mainWindowQt.PATH_USER_DIR, 'scripts.json')
         self.scriptsData = self.mainWindowQt.scriptsData
         self.layout = QtWidgets.QHBoxLayout(self)
@@ -34,7 +35,6 @@ class Scripts(QtWidgets.QWidget):
         self.scriptListLayout.addWidget(self.scriptFilterView)
 
         self.scriptButtonWidget = QtWidgets.QWidget()
-        self.scriptButtonWidget.setStyleSheet('background: #ffffff;')
         self.scriptListLayout.addWidget(self.scriptButtonWidget)
         self.scriptButtonsLayout = QtWidgets.QVBoxLayout(self.scriptButtonWidget)
         self.scriptButtonsLayout.setContentsMargins(2, 2, 2, 2)
@@ -86,7 +86,6 @@ class Scripts(QtWidgets.QWidget):
             QtWidgets.QSpacerItem(0, 0, QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Minimum))
 
         self.scriptPropWidget = QtWidgets.QWidget()
-        self.scriptPropWidget.setStyleSheet('background: #ffffff;')
         self.scriptViewLayout.addWidget(self.scriptPropWidget)
         self.scriptPropLayout = QtWidgets.QVBoxLayout(self.scriptPropWidget)
         self.scriptPropLayout.setSpacing(10)
@@ -98,7 +97,8 @@ class Scripts(QtWidgets.QWidget):
         self.scriptIconButton = QtWidgets.QPushButton()
         self.scriptIconButton.setToolTip('Change Icon')
         self.scriptIconButton.clicked.connect(self.getIconPath)
-        self.scriptIconButton.setStyleSheet('QPushButton:hover {border-radius: 8px; border: 1px solid #b9b9b9;}')
+        self.scriptIconButton.setStyleSheet(
+            'QPushButton {background-color: transparent;} QPushButton:hover {border-radius: 8px; border: 1px solid #b9b9b9;}')
         self.scriptIconButton.setFixedSize(QtCore.QSize(80, 80))
         self.scriptIconButton.setIconSize(QtCore.QSize(60, 60))
         self.scriptIconButton.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
@@ -107,7 +107,7 @@ class Scripts(QtWidgets.QWidget):
         self.editIconLabelRect = QtCore.QRect(self.iconLabelRect.x() + 55, self.iconLabelRect.y() + 55,
                                               self.iconLabelRect.width() - 55, self.iconLabelRect.height() - 53)
         self.editIconLabel = QtWidgets.QLabel(self.scriptIconButton)
-        self.editIconLabel.setStyleSheet('border-radius: 8px; background: #f0f0f0; padding: 2px;')
+        self.editIconLabel.setObjectName('ScriptsPageEditIcon')
         self.editIconLabel.setGeometry(self.editIconLabelRect)
         self.editIconLabel.setFixedSize(QtCore.QSize(22, 22))
         self.editIconLabel.setScaledContents(True)
@@ -449,6 +449,7 @@ class AddScriptDialog(QtWidgets.QDialog):
         self.statusLabel.setText('Fill up the form and click Create')
         self.layout.addWidget(self.statusLabel)
         self.addButton = QtWidgets.QPushButton(self)
+        self.addButton.setObjectName('AddScriptCreateButton')
         self.addButton.setText('Add')
         self.addButton.setMaximumSize(QtCore.QSize(100, 16777215))
         self.addButton.clicked.connect(self.createScript)

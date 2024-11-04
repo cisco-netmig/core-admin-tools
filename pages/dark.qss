@@ -1,0 +1,206 @@
+/*---------------------------------------------------------------------------------------------------------------*/
+QMainWindow {
+    background-color: #28282B;
+    color: #ffffff;
+}
+QToolBar {
+    background-color: #28282B;
+    spacing: 5px;
+    padding: 10px;
+}
+QToolButton {
+    padding: 2px;
+}
+QStatusBar {
+    background-color: #1C1C1C;
+    color: #ffffff;
+}
+QStatusBar QWidget{
+    color: #ffffff;
+}
+QStatusBar QPushButton {
+    border-radius: 2px;
+    text-align: center;
+    color: #ffffff;
+    padding: 1px 5px 1px 5px;
+}
+QStatusBar QPushButton:hover {
+    background-color: #153D64;
+}
+QScrollBar {
+    width: 10px;
+}
+QMainWindow QWidget {
+    font-family: "Segoe UI";
+    font-size: 10pt;
+}
+QHeaderView::section {
+    background-color: #343434;
+    color: #ffffff;
+    text-align: left;
+    border: 1px solid #b9b9b9;
+    font-weight: 500;
+}
+QGroupBox{
+    font-weight: 500;
+}
+QTableView {
+    background-color: #343434;
+    color: #ffffff;
+    outline: none;
+    gridline-color: #b9b9b9;
+}
+QTableView QLineEdit {
+    background-color: #343434;
+    color: #ffffff;
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+}
+QTableView::item:!selected:focus {
+    background:transparent;
+}
+QFrame{
+    border: none;
+}
+QLineEdit {
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+}
+QTextEdit {
+    text-align: left;
+    font-weight: 300;
+}
+QPushButton {
+    background-color: #153D64;
+    text-align: center;
+    color: #ffffff;
+    padding: 3px;
+    border: none;
+    border-radius: 2px;
+}
+QPushButton:hover {
+    background-color: #0070C0;
+    border: 1px solid #ffffff;
+}
+QComboBox {
+    background-color: #343434;
+    color: #ffffff;
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+}
+QMessageBox QPushButton {
+    background-color: #153D64;
+    border-radius: 2px;
+    text-align: center;
+    color: #ffffff;
+    padding: 3px;
+    width: 100px;
+}
+QMessageBox QPushButton:hover {
+    border: 1px solid #0070C0;
+}
+QTreeWidget {
+    background-color: #343434;
+    color: #ffffff;
+}
+
+#PageTitle {
+    background-color: #1C1C1C;
+    color: #ffffff;
+    padding: 5px;
+}
+
+#ScriptsPage QPushButton {
+    border-radius: 2px;
+    text-align: center;
+    color: #ffffff;
+    padding: 3px;
+}
+#ScriptsPage QPushButton:hover {
+    background-color: #dadada;
+}
+#ScriptsPageSessionList QWidget {
+    background-color: #343434;
+}
+#ScriptsPage QTextEdit {
+    background-color: #28282B;
+    color: #ffffff
+}
+#ScriptsPage QGroupBox{
+    font-weight: 500;
+    color: #ffffff;
+}
+#ScriptsPage QLabel {
+    color: #ffffff;
+}
+#ScriptsPage QCheckBox {
+    color: #ffffff;
+}
+#ScriptsPage QLineEdit, #ScriptsPageSessionList QLineEdit {
+    background-color: transparent;
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+}
+#ScriptsPage QLineEdit:enabled, #ScriptsPageSessionList QLineEdit:enabled {
+    color: #ffffff;
+}
+#ScriptsPageSessionList QPushButton {
+    border:none;
+    text-align: left;
+}
+#ScriptsPageFormAction QPushButton {
+    background-color: #153D64;
+    border-radius: 2px;
+    text-align: center;
+    color: #ffffff;
+    padding: 3px;
+}
+#ScriptsPageFormAction QPushButton:hover {
+    border: 1px solid #0070C0;
+    color: #ffffff;
+    background-color: #153D64;
+}
+#ScriptsPageEditIcon {
+    background-color: #1C1C1C;
+    border-radius: 8px;
+    padding: 2px;
+}
+
+QDialog {
+    background-color: #343434;
+    color: #ffffff;
+}
+QDialog QLabel {
+    color: #ffffff;
+}
+QDialog QPushButton {
+    border-radius: 2px;
+    text-align: center;
+    padding: 3px;
+}
+QDialog QPushButton:hover {
+    background-color: #dadada;
+}
+QDialog QLineEdit {
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+    background-color: transparent;
+    color: #ffffff;
+}
+#AddScriptCreateButton, #ConnectButton {
+    background-color: #153D64;
+    border-radius: 2px;
+    text-align: center;
+    color: #ffffff;
+    padding: 5px;
+}
+#AddScriptCreateButton:hover, #ConnectButton:hover {
+    border: 1px solid #0070C0;
+    color: #ffffff;
+}
+/*---------------------------------------------------------------------------------------------------------------*/

@@ -4,6 +4,7 @@ import shutil
 import platform
 import webbrowser
 import threading
+import darkdetect
 
 from PyQt5 import QtWidgets, QtGui, QtCore
 from qthreads import SCPThread, ConnectToRepo
@@ -27,7 +28,7 @@ class Pages(QtWidgets.QWidget):
         self.pagesLayout.setContentsMargins(0, 0, 0, 0)
         self.pagesLayout.setSpacing(5)
         self.pageTitle = QtWidgets.QLabel()
-        self.pageTitle.setStyleSheet('background:#b9b9b9; padding: 5px;')
+        self.pageTitle.setObjectName('PageTitle')
         self.pagesLayout.addWidget(self.pageTitle)
         self.pageStack = QtWidgets.QStackedWidget(self)
         self.pagesLayout.addWidget(self.pageStack)
@@ -49,7 +50,7 @@ class Mainwindow(QtWidgets.QMainWindow):
         self.createNonExistantAttributes()
         self.loadData()
         self.initData()
-        self.setStyleSheet(open(self.PATH_QSS_COMMON).read())
+        self.setStyleSheet(open(os.path.join(self.PATH_QSS, f"{self.runtimeData['theme']}.qss")).read())
         self.setWindowState(QtCore.Qt.WindowState.WindowMaximized)
         self.resize(1000, 800)
         self.setupActions()
@@ -58,7 +59,7 @@ class Mainwindow(QtWidgets.QMainWindow):
         self.syncRepo()
 
     def attachPaths(self):
-        self.PATH_QSS_COMMON = os.path.join(__package__, 'pages', 'common.qss')
+        self.PATH_QSS = os.path.join(__package__, 'pages')
         self.PATH_USER_DIR = os.path.join(os.path.expanduser('~'), '.netmig-at')
         self.PATH_CACHE_DATA = os.path.join(self.PATH_USER_DIR, 'cache.json')
         self.PATH_SCRIPTS_DIR = os.path.join(self.PATH_USER_DIR, 'scripts')
@@ -84,7 +85,9 @@ class Mainwindow(QtWidgets.QMainWindow):
         if not self.cacheData.get('sync'): self.cacheData['sync'] = 'disconnect'
         if not self.cacheData.get('repo'): self.cacheData['repo'] = {'ip': '', 'directory': '', 'username': '',
                                                                      'password': ''}
-        if not self.runtimeData.get('currentPage'): self.runtimeData['currentPage'] = 'Savings'
+        if not self.runtimeData.get('currentPage'):
+            self.runtimeData['currentPage'] = 'Savings'
+            self.runtimeData['theme'] = 'dark' if darkdetect.isDark() else 'light'
 
     def updateData(self):
         json.dump(self.cacheData, open(self.PATH_CACHE_DATA, 'w'), indent=4)
@@ -326,6 +329,7 @@ class ConnectRepoDialog(QtWidgets.QDialog):
                                       QtGui.QIcon.State.On)
         self.serverPasswordMaskButton.setIcon(self.maskButtonIcon)
         self.connectButton = QtWidgets.QPushButton(self)
+        self.connectButton.setObjectName('ConnectButton')
         self.connectButton.setMaximumSize(QtCore.QSize(100, 16777215))
         self.connectButton.setText('Connect') if not self.mainWindowQt.cacheData[
                                                          'sync'] == 'connected' else self.connectButton.setText(

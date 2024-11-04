@@ -11,6 +11,7 @@ class Savings(QtWidgets.QWidget):
     def __init__(self, mainWindowQt):
         super().__init__()
         self.mainWindowQt = mainWindowQt
+        self.setStyleSheet(open(os.path.join(mainWindowQt.PATH_QSS, f"{mainWindowQt.runtimeData['theme']}.qss")).read())
         self.loggerData = mainWindowQt.loggerData
         self.scriptsData = mainWindowQt.scriptsData
         self.layout = QtWidgets.QVBoxLayout(self)
@@ -77,13 +78,13 @@ class Savings(QtWidgets.QWidget):
             QtWidgets.QSpacerItem(0, 0, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
 
     def setupBarChart(self):
-        self.barChart = TimeWiseSavingsChart()
+        self.barChart = TimeWiseSavingsChart(self.mainWindowQt)
         self.chartLayout.addWidget(self.barChart.view)
         if self.refactoredData:
             self.barChart.updateData(self.refactoredData.get(next(iter(self.refactoredData)))['barChart'])
 
     def setupPieChart(self):
-        self.pieChart = ScriptWiseChart()
+        self.pieChart = ScriptWiseChart(self.mainWindowQt)
         self.chartLayout.addWidget(self.pieChart.view)
         if self.refactoredData:
             self.pieChart.updateData(self.refactoredData.get(next(iter(self.refactoredData)))['pieChart'])
@@ -148,10 +149,12 @@ class Savings(QtWidgets.QWidget):
 
 class TimeWiseSavingsChart(QtChart.QChart):
 
-    def __init__(self):
+    def __init__(self, mainWindowQt):
         super().__init__()
+        self.mainWindowQt = mainWindowQt
         self.layout().setContentsMargins(0, 0, 0, 0)
         self.setBackgroundRoundness(0)
+        self.setTheme(QtChart.QChart.ChartThemeDark) if self.mainWindowQt.runtimeData['theme'] == 'dark' else None
         self.setTitle('Monthy savings per year')
         self.legend().setVisible(True)
 
@@ -193,10 +196,12 @@ class TimeWiseSavingsChart(QtChart.QChart):
 
 class ScriptWiseChart(QtChart.QChart):
 
-    def __init__(self):
+    def __init__(self, mainWindowQt):
         super().__init__()
+        self.mainWindowQt = mainWindowQt
         self.layout().setContentsMargins(0, 0, 0, 0)
         self.setBackgroundRoundness(0)
+        self.setTheme(QtChart.QChart.ChartThemeDark) if self.mainWindowQt.runtimeData['theme'] == 'dark' else None
         self.series = QtChart.QPieSeries()
         self.setAnimationOptions(QtChart.QChart.SeriesAnimations)
 
@@ -228,7 +233,6 @@ class DataTable(QtWidgets.QTableWidget):
     def __init__(self):
         super().__init__()
         self.setColumnCount(4)
-        self.setStyleSheet('border:none;')
         self.setHorizontalHeaderLabels(['Script', 'Version', 'Tags', 'Savings'])
         self.horizontalHeader().setHighlightSections(False)
         self.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)

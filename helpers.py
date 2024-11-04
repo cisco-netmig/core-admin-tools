@@ -2,8 +2,9 @@ import getpass
 import re
 import datetime
 import os
-import copy
 import json
+import copy
+
 
 def parselog(file):
     LOG_FORMAT_RE = '^(\S+\s\S+) \| (\S+) \| (.+) : \[(\S+)\] (.*)'

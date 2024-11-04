@@ -55,4 +55,47 @@ QMessageBox QPushButton {
 QMessageBox QPushButton:hover {
     border: 1px solid #b9b9b9;
 }
+
+#PageTitle {
+    background-color: #b9b9b9;
+    color: #000000;
+    padding: 5px;
+}
+#ScriptsPageEditIcon {
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    padding: 2px;
+}
+QDialog {
+    background-color: #f0f0f0;
+    color: #ffffff;
+}
+QDialog QLabel {
+    color: #000000;
+}
+QDialog QPushButton {
+    border-radius: 2px;
+    text-align: center;
+    padding: 3px;
+}
+QDialog QPushButton:hover {
+    background-color: #dadada;
+}
+QDialog QLineEdit {
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+    background-color: #ffffff;
+    color: #000000;
+}
+#AddScriptCreateButton, #ConnectButton {
+    background-color: #dadada;
+    border-radius: 2px;
+    text-align: center;
+    color: #000000;
+    padding: 5px;
+}
+#AddScriptCreateButton:hover, #ConnectButton:hover {
+    border: 1px solid #b9b9b9;
+}
 /*---------------------------------------------------------------------------------------------------------------*/
