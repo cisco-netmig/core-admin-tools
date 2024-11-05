@@ -10,7 +10,7 @@ def parselog(file):
     LOG_FORMAT_RE = '^(\S+\s\S+) \| (\S+) \| (.+) : \[(\S+)\] (.*)'
     data = {'savings': [], 'logger': []}
     errorMsg = ''
-    user = getpass.getuser()
+    user = os.path.splitext(os.path.basename(file))[0]
     for line in open(file).readlines():
         if re.search(LOG_FORMAT_RE, line):
             reSearchOBJ = re.search(LOG_FORMAT_RE, line)
