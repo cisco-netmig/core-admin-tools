@@ -1,4 +1,3 @@
-import getpass
 import re
 import datetime
 import os
