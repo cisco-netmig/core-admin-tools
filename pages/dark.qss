@@ -6,7 +6,6 @@ QMainWindow {
 QToolBar {
     background-color: #28282B;
     spacing: 5px;
-    padding: 10px;
 }
 QToolButton {
     padding: 2px;
