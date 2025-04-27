@@ -39,6 +39,7 @@ QPushButton {
     padding: 3px;
     border: none;
     border-radius: 2px;
+    min-height: 25px;
 }
 QPushButton:hover {
     background-color: #dadada;
@@ -54,17 +55,6 @@ QMessageBox QPushButton {
 }
 QMessageBox QPushButton:hover {
     border: 1px solid #b9b9b9;
-}
-
-#PageTitle {
-    background-color: #b9b9b9;
-    color: #000000;
-    padding: 5px;
-}
-#ScriptsPageEditIcon {
-    background-color: #f0f0f0;
-    border-radius: 8px;
-    padding: 2px;
 }
 QDialog {
     background-color: #f0f0f0;
@@ -88,14 +78,52 @@ QDialog QLineEdit {
     background-color: #ffffff;
     color: #000000;
 }
-#AddScriptCreateButton, #ConnectButton {
+/*--------------------------------------------------ScriptManager--------------------------------------------------*/
+#ScriptManager QPushButton {
+    border-radius: 2px;
+    text-align: center;
+    color: #000000;
+    padding: 3px;
+}
+#ScriptManager QPushButton:hover {
+    background-color: #dadada;
+}
+#ScriptManager QListWidget {
+    border: none;
+    outline: none;
+}
+#ScriptManager QListWidget::Item {
+    outline: none;
+    border: none;
+    padding: 2px;
+}
+#ScriptManager QListWidget::Item:selected {
+    background-color: #d7f4f8;
+    color: #000000;
+    border: none;
+    outline: none;
+}
+#ScriptManager QListWidget::Item:hover  {
+    background-color: #d7f4f8;
+}
+#ScriptManager QGroupBox{
+    font-weight: 500;
+}
+#ScriptManager QLineEdit {
+    font-weight: 300;
+    padding: 2px;
+    border: 1px solid #b9b9b9;
+}
+#ScriptManagerActionWidget QPushButton {
     background-color: #dadada;
     border-radius: 2px;
     text-align: center;
     color: #000000;
-    padding: 5px;
+    min-width: 100px;
+    min-height: 25px;
 }
-#AddScriptCreateButton:hover, #ConnectButton:hover {
+#ScriptManagerActionWidget QPushButton:hover {
     border: 1px solid #b9b9b9;
 }
 /*---------------------------------------------------------------------------------------------------------------*/
+
