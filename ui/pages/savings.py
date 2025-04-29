@@ -25,6 +25,9 @@ import xlsxwriter
 import os
 import datetime
 
+from openpyxl.utils.datetime import days_to_time
+
+
 class Savings(QtWidgets.QWidget):
     """Savings page displaying charts, table, and export option."""
 
@@ -61,21 +64,20 @@ class Savings(QtWidgets.QWidget):
         """Prepare logger data for charts and table."""
         self.refactored_data = {}
         for timestamp, user, script, seconds in self.cache['savings']:
-            year = timestamp.strftime('%Y')
-            month = timestamp.strftime('%b')
+            date_time = datetime.datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%S")
+            year = date_time.strftime('%Y')
+            month = date_time.strftime('%b')
             minutes = int(seconds) / 60
             year_data = self.refactored_data.setdefault(year, {'bar_chart': {}, 'pie_chart': {}, 'table': {}})
             year_data['bar_chart'][month] = year_data['bar_chart'].get(month, 0) + minutes
             year_data['pie_chart'][script] = year_data['pie_chart'].get(script, 0) + minutes
 
             if script not in year_data['table']:
-                year_data['table'][script] = [script, 'unknown', 'unknown', 0]
-                for script_id, script_prop in self.scripts.items():
+                year_data['table'][script] = [script, 0]
+                for script_id, script_prop in self.mainwindow.cache["scripts"].items():
                     if script_prop['name'] == script.lower():
-                        year_data['table'][script] = [
-                            script, script_prop['version'], ', '.join(script_prop['tags']), 0
-                        ]
-            year_data['table'][script][3] += minutes
+                        year_data['table'][script] = [script, 0]
+            year_data['table'][script][1] += minutes
 
     def setup_actions(self):
         """Setup year selector and export button."""
@@ -250,18 +252,16 @@ class DataTable(QtWidgets.QTableWidget):
 
     def setup_table(self):
         """Setup table columns and properties."""
-        self.setColumnCount(4)
-        self.setHorizontalHeaderLabels(['Script', 'Version', 'Tags', 'Savings'])
+        self.setColumnCount(2)
+        self.setHorizontalHeaderLabels(['Script', 'Savings (Hours)'])
         self.horizontalHeader().setHighlightSections(False)
         self.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.setSortingEnabled(True)
         self.verticalHeader().setVisible(False)
         self.horizontalHeader().setStretchLastSection(True)
 
-        self.setColumnWidth(0, 200)
-        self.setColumnWidth(1, 100)
-        self.setColumnWidth(2, 400)
-        self.setColumnWidth(3, 100)
+        self.setColumnWidth(0, 600)
+        self.setColumnWidth(1, 50)
 
     def update_data(self, data):
         """Update table with new data."""
@@ -269,5 +269,6 @@ class DataTable(QtWidgets.QTableWidget):
         for script, props in data.items():
             row = self.rowCount()
             self.insertRow(row)
-            for col, value in enumerate(props):
-                self.setItem(row, col, QtWidgets.QTableWidgetItem(str(round(value, 2)) if isinstance(value, float) else str(value)))
+            self.setItem(row, 0, QtWidgets.QTableWidgetItem(str(props[0])))
+            self.setItem(row, 1, QtWidgets.QTableWidgetItem(str(datetime.timedelta(hours=props[1]))[:-3]))
+
