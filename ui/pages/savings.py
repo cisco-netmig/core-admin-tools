@@ -25,8 +25,6 @@ import xlsxwriter
 import os
 import datetime
 
-from openpyxl.utils.datetime import days_to_time
-
 
 class Savings(QtWidgets.QWidget):
     """Savings page displaying charts, table, and export option."""

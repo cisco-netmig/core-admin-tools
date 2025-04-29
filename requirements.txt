@@ -1,0 +1,7 @@
+pyqt5
+pyqtchart
+xlsxwriter
+paramiko
+markdown
+darkdetect
+
