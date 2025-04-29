@@ -37,7 +37,6 @@ class SyncServer(QtCore.QThread):
 
     def run(self):
         """Establish SCP connection and start syncing scripts and logs."""
-        import logging
         self.scp_config = self.mainwindow.cache.get("server")
 
         logging.info("Starting SCP synchronization...")
@@ -252,3 +251,42 @@ class SCPThread(QtCore.QThread):
             self.mainwindow.sync_status.setText('AUTH-FAILED')
         else:
             self.mainwindow.sync_status.setText('TRANSFER FAILED')
+
+
+class DeleteRemoteDir(QtCore.QThread):
+    """
+    QThread that deletes a specified directory on a remote SCP server.
+
+    Args:
+        mainwindow (QMainWindow): Reference to the main application window,
+            used to access cached SCP connection details.
+        path (str): Remote directory path to delete.
+    """
+
+    def __init__(self, mainwindow, path):
+        super().__init__()
+        self.mainwindow = mainwindow
+        self.path = path
+        self.scp_client = None
+
+    def run(self):
+        config = self.mainwindow.cache.get("server")
+
+        if not config or not config.get("ip"):
+            logging.error("No valid SCP configuration found in cache.")
+            return
+
+        logging.info("Connecting to SCP server...")
+        try:
+            self.scp_client = sys.modules["helpers"].SCP(
+                hostname=config["ip"],
+                username=config["username"],
+                password=config["password"]
+            )
+
+            self.scp_client.exec_command(f"rm -r {self.path}")
+            logging.info(f"Deleted remote directory: {self.path}")
+
+        except Exception as e:
+            logging.error(f"[SCP Error] {config.get('ip')}: {e}")
+

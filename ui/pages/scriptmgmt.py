@@ -1,3 +1,5 @@
+import shutil
+
 from PyQt5 import QtWidgets, QtCore, QtGui
 import os
 import sys
@@ -8,6 +10,7 @@ import re
 import json
 import copy
 import tempfile
+import uuid
 
 
 class ScriptsManager(QtWidgets.QWidget):
@@ -65,7 +68,7 @@ class ScriptsManager(QtWidgets.QWidget):
         self.add_script_button = QtWidgets.QPushButton()
         self.add_script_button.setToolTip("Add Script")
         self.add_script_button.setIcon(self.mainwindow.get_icon("add"))
-        self.add_script_button.clicked.connect(self.add_script)
+        self.add_script_button.clicked.connect(lambda: AddRemoteScript(self.mainwindow))
         header_layout.addWidget(self.add_script_button)
 
         # View raw session data button
@@ -108,9 +111,9 @@ class ScriptsManager(QtWidgets.QWidget):
         edit_icon_label = QtWidgets.QLabel(self.script_icon_button)
         icon_rect = self.script_icon_button.geometry()
         edit_rect = QtCore.QRect(
-            icon_rect.right() - 22,  # 22px from the right edge
-            icon_rect.bottom() - 22,  # 22px from the bottom edge
-            22, 22  # Size of the badge
+            icon_rect.right() - 25,
+            icon_rect.bottom() - 35,
+            22, 22
         )
         edit_icon_label.setGeometry(edit_rect)
         edit_icon_label.setPixmap(self.mainwindow.get_icon("edit").pixmap(22, 22))
@@ -235,7 +238,8 @@ class ScriptsManager(QtWidgets.QWidget):
         self.author_edit.setText(script_data["author"])
         self.tags_edit.setText(", ".join(script_data["tags"]))
         self.requirements_edit.setText(script_data["requirements"].replace("\n", ", "))
-        self.readme_edit.setText(script_data["readme"])
+        self.readme_edit.markdown_text = script_data["readme"]
+        self.readme_edit.html_text = sys.modules["helpers"].md_to_html(script_data["readme"])
 
         self.set_action_mode('edit')
 
@@ -255,7 +259,7 @@ class ScriptsManager(QtWidgets.QWidget):
             "author": self.author_edit.text().strip(),
             "tags": self.tags_edit.text().strip().split(', '),
             "requirements": self.requirements_edit.text().strip().split(', '),
-            "readme": self.readme_edit.toPlainText().strip(),
+            "readme": self.readme_edit.toPlainText().strip()
         }
 
         script_data = self.cache_scripts[self.curr_script_id]
@@ -270,7 +274,9 @@ class ScriptsManager(QtWidgets.QWidget):
                 script_data.get('tags') != new_script_data["tags"]
         )
 
-        tempdir = os.path.join(self.mainwindow.PATH_SCRIPTS_DIR, ".temp")
+        tempdir = os.path.join(self.mainwindow.PATH_SCRIPTS_DIR, ".update")
+        if os.path.exists(tempdir):
+            shutil.rmtree(tempdir)
         os.makedirs(tempdir, exist_ok=True)
 
         # Write updated __meta__ file if metadata changed
@@ -329,20 +335,36 @@ class ScriptsManager(QtWidgets.QWidget):
         self.update_scripts_thread.finished.connect(lambda: self.mainwindow.refresh_ui())
 
     def delete_script(self):
-        """Deletes the currently selected script from repo."""
+        """Deletes the currently selected script from the repository and remote server."""
 
         if not self.curr_script_id:
             return
+
+        script_name = self.name_edit.text()
         confirm = QtWidgets.QMessageBox.question(
             self, "Delete Script",
-            f"Are you sure you want to delete '{self.name_edit.text()}'?",
+            f"Are you sure you want to delete '{script_name}'?",
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No
         )
-        if confirm == QtWidgets.QMessageBox.Yes:
-            # ...
+        if confirm != QtWidgets.QMessageBox.Yes:
+            return
 
-            self.curr_script_id = None
-            self.load_sessions()
+        self.delete_button.setDisabled(True)
+
+        script_data = self.cache_scripts.get(self.curr_script_id)
+
+        # Remove script from local cache
+        self.mainwindow.cache["scripts"].pop(self.curr_script_id, None)
+
+        remote_script_path = script_data.get('module')
+        if not remote_script_path:
+            logging.warning(f"No remote path found for script '{self.curr_script_id}'.")
+            return
+
+        # Start remote deletion thread
+        self.delete_thread = sys.modules["ui"].DeleteRemoteDir(self.mainwindow, remote_script_path)
+        self.delete_thread.finished.connect(self.mainwindow.refresh_ui)
+        self.delete_thread.start()
 
     def cancel_edit(self):
         """Cancels form editing and reloads selected script"""
@@ -364,6 +386,7 @@ class ScriptsManager(QtWidgets.QWidget):
             self.requirements_edit.setReadOnly(True)
             self.readme_edit.setReadOnly(True)
             self.script_icon_button.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents, True)
+            self.readme_edit.setHtml(getattr(self.readme_edit, 'html_text', ''))
             self.edit_button.show()
             self.delete_button.show()
         elif mode == 'save':
@@ -376,3 +399,170 @@ class ScriptsManager(QtWidgets.QWidget):
             self.requirements_edit.setReadOnly(False)
             self.readme_edit.setReadOnly(False)
             self.script_icon_button.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents, False)
+            self.readme_edit.setText(getattr(self.readme_edit, 'markdown_text', ''))
+
+
+class AddRemoteScript(QtWidgets.QDialog):
+    """Dialog to create and upload a new script directly to the remote server."""
+
+    def __init__(self, mainwindow):
+        super().__init__(mainwindow)
+        self.mainwindow = mainwindow
+        self.setup_window()
+        self.setup_ui()
+        self.show()
+
+    def setup_window(self):
+        self.setWindowTitle('Add Remote Script')
+        self.setWindowIcon(self.mainwindow.get_icon('add'))
+        self.resize(500, 380)
+        self.setWindowFlags(self.windowFlags() ^ QtCore.Qt.WindowType.WindowContextHelpButtonHint)
+
+    def setup_ui(self):
+        """
+        Sets up the UI components for the dialog, including form fields,
+        labels, and buttons for script creation.
+        """
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.setSpacing(30)
+
+        form_layout = QtWidgets.QGridLayout()
+        form_layout.setContentsMargins(0, 0, 0, 0)
+        form_layout.setHorizontalSpacing(5)
+        form_layout.setVerticalSpacing(15)
+
+        form_fields = {
+            "name": {'icon': 'name', 'mandatory': True, 'placeholder': '__name__', 'type': 'info'},
+            "main": {'icon': 'python', 'mandatory': True, 'placeholder': '__main__.py', 'type': 'filepath'},
+            "version": {'icon': 'version2', 'mandatory': True, 'placeholder': '__version__', 'type': 'info'},
+            "author": {'icon': 'writer-male', 'mandatory': False, 'placeholder': '__author__', 'type': 'info'},
+            "tags": {'icon': 'tags', 'mandatory': False, 'placeholder': '__tags__', 'type': 'info'},
+            "readme": {'icon': 'about', 'mandatory': False, 'placeholder': 'README.md', 'type': 'filepath'},
+            "icon": {'icon': 'image', 'mandatory': False, 'placeholder': '__icon__.ico', 'type': 'filepath'}
+        }
+        self.form_data = {}
+        # Adding form fields to the layout
+        for row, (name, data) in enumerate(form_fields.items()):
+            icon_label = QtWidgets.QLabel()
+            icon_label.setPixmap(self.mainwindow.get_icon(data['icon']).pixmap(20, 20))
+            form_layout.addWidget(icon_label, row, 0)
+
+            name_label = QtWidgets.QLabel(name.capitalize() + ':')
+            form_layout.addWidget(name_label, row, 1)
+
+            if data['mandatory']:
+                mandatory_label = QtWidgets.QLabel("*")
+                mandatory_label.setStyleSheet('color:red;')
+                form_layout.addWidget(mandatory_label, row, 2)
+
+            text_edit = QtWidgets.QLineEdit()
+            text_edit.setPlaceholderText(data['placeholder'])
+            form_layout.addWidget(text_edit, row, 3)
+            data['text_edit'] = text_edit
+
+            # Adding file path selector for file-type fields
+            if data['type'] == 'filepath':
+                file_filter = ''
+                if match := re.search(r'\.\S+', data['placeholder']):
+                    file_filter = f'*{match.group(0)}'
+
+                browse_button = QtWidgets.QPushButton()
+                browse_button.setIcon(self.mainwindow.get_icon('open'))
+                browse_button.setObjectName("BrowsePathButton")
+                browse_button.clicked.connect(lambda _, te=text_edit, f=file_filter: self.get_path(te, f))
+                form_layout.addWidget(browse_button, row, 4)
+
+            self.form_data[name] = data
+
+        layout.addLayout(form_layout)
+        layout.addWidget(QtWidgets.QLabel('Fill up the form and click Create'))
+
+        # Create button to trigger script creation
+        create_button = QtWidgets.QPushButton("Create")
+        create_button.setFixedWidth(150)
+        create_button.clicked.connect(self.create_script)
+        layout.addWidget(create_button)
+
+    def get_path(self, text_edit, file_filter):
+        """
+        Opens a file/folder dialog and sets the selected path to the provided
+        text_edit widget.
+
+        Args:
+            text_edit (QtWidgets.QLineEdit): The text edit widget to display the selected path.
+            file_filter (str): The file type filter for the dialog.
+
+        Returns:
+            None
+        """
+        if file_filter:
+            path, _ = QtWidgets.QFileDialog.getOpenFileName(self, filter=file_filter)
+        else:
+            path = QtWidgets.QFileDialog.getExistingDirectory(self)
+
+        if path:
+            logging.debug(f"Selected path: {path}")
+            text_edit.setText(path)
+
+    def create_script(self):
+        """Gather user input, prepare script files, and upload them to the remote server."""
+
+        # Collect form data into scan_data
+        scan_data = {}
+        for name, data in self.form_data.items():
+            scan_data[name] = data['text_edit'].text().strip()
+
+        # Extract module folder path and main script filename
+        module_path = os.path.dirname(scan_data.get("main"))
+        main_name = os.path.basename(scan_data.get("main"))
+
+        # Define and clear temporary working directory
+        temp_dir = os.path.join(self.mainwindow.PATH_SCRIPTS_DIR, ".new")
+        if os.path.exists(temp_dir):
+            shutil.rmtree(temp_dir)
+
+        # Copy entire module directory to temp location
+        shutil.copytree(module_path, temp_dir)
+
+        # Rename main script to '__main__.py'
+        os.rename(os.path.join(temp_dir, main_name), os.path.join(temp_dir, '__main__.py'))
+
+        # Optionally copy README file
+        if scan_data.get('readme'):
+            readme_path = os.path.join(temp_dir, 'README.md')
+            shutil.copyfile(scan_data["readme"], readme_path)
+
+        # Optionally copy icon file
+        if scan_data.get('icon'):
+            icon_path = os.path.join(temp_dir, '__icon__.ico')
+            shutil.copyfile(scan_data["icon"], icon_path)
+
+        # Generate metadata
+        script_id = str(uuid.uuid4())
+        meta_data = {
+            'uuid': script_id,
+            'name': scan_data['name'],
+            'version': scan_data['version'],
+            'author': scan_data['author'],
+            'tags': [tag.strip() for tag in scan_data.get('tags', '').split(',') if tag.strip()]
+        }
+
+        # Write metadata to __meta__ file
+        meta_path = os.path.join(temp_dir, '__meta__')
+        with open(meta_path, 'w') as meta_file:
+            json.dump(meta_data, meta_file, indent=4)
+
+        # Prepare upload path list for SCPThread
+        path_list = [{
+            "local": temp_dir,
+            "remote": f"{self.mainwindow.cache['server']['path']}/scripts/{os.path.basename(module_path)}",
+            "direction": "put"
+        }]
+
+        # Launch upload thread to transfer files to remote server
+        self.upload_thread = sys.modules["ui"].SCPThread(self.mainwindow, path_list)
+        self.upload_thread.start()
+        self.upload_thread.finished.connect(lambda: self.mainwindow.refresh_ui())
+
+        # Close dialog after starting upload
+        self.close()
