@@ -130,8 +130,8 @@ class Savings(QtWidgets.QWidget):
 
     def export_excel(self):
         """Export savings data to Excel."""
-        os.makedirs(self.mainwindow.PATH_REPORTS, exist_ok=True)
-        file_path = os.path.join(self.mainwindow.PATH_REPORTS, f'Savings_{datetime.datetime.now().strftime("%Y-%m-%d_%H.%M")}.xlsx')
+        os.makedirs(self.mainwindow.PATH_REPORTS_DIR, exist_ok=True)
+        file_path = os.path.join(self.mainwindow.PATH_REPORTS_DIR, f'Savings_{datetime.datetime.now().strftime("%Y-%m-%d_%H.%M")}.xlsx')
 
         workbook = xlsxwriter.Workbook(file_path)
         worksheet = workbook.add_worksheet('Savings')

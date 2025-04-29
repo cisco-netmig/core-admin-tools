@@ -142,7 +142,7 @@ class UserLogging(QtWidgets.QWidget):
         logging_worksheet.set_column(len(logging_worksheet_columns) - 1, len(logging_worksheet_columns) - 1, 150)
 
         workbook.close()
-        self.mainwindow.open_path_event(file_path)
+        self.mainwindow.open_path(file_path)
 
 
 class DataTable(QtWidgets.QTableWidget):
