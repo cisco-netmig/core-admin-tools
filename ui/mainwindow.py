@@ -47,6 +47,8 @@ class Mainwindow(QtWidgets.QMainWindow):
         self.PATH_SCRIPTS_DIR = os.path.join(self.PATH_USER_DIR, 'scripts')
         self.PATH_REPORTS_DIR = os.path.join(self.PATH_USER_DIR, 'reports')
 
+        self.cipher = sys.modules["helpers"].PasswordCipher()
+
     def ensure_directories(self):
         """Ensure required user directories exist."""
         os.makedirs(self.PATH_USER_DIR, exist_ok=True)
@@ -238,7 +240,8 @@ class Mainwindow(QtWidgets.QMainWindow):
         server_data = self.cache.get('server')
         if server_data.get('ip'):
             path = path or server_data.get("path", "")
-            url = f"sftp://{server_data.get('username', '')}:{server_data.get('password', '')}@{server_data.get('ip', '')}/{path}/"
+            password = self.cipher.decrypt(server_data.get('password', ''))
+            url = f"sftp://{server_data.get('username', '')}:{password}@{server_data.get('ip', '')}/{path}/"
             sftp_path = f"{server_data.get('username', '')}@{server_data.get('ip', '')}/{path}/"
             logging.info(f"Opening SFTP path: {sftp_path}")
             webbrowser.open_new(url)

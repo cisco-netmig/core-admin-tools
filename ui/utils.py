@@ -101,7 +101,7 @@ class ConnectRepo(QtWidgets.QDialog):
         self.layout.addWidget(self.server_password_label, 4, 0)
 
         self.server_password_edit = QtWidgets.QLineEdit(self)
-        self.server_password_edit.setText(self.mainwindow.cache["server"].get('password', ''))
+        self.server_password_edit.setText(self.mainwindow.cipher.decrypt(self.mainwindow.cache["server"].get('password', '')))
         self.server_password_edit.setEchoMode(QtWidgets.QLineEdit.EchoMode.Password)
         self.layout.addWidget(self.server_password_edit, 4, 1, 1, 2)
 
@@ -150,7 +150,9 @@ class ConnectRepo(QtWidgets.QDialog):
             'username': self.server_username_edit.text(),
             'password': self.server_password_edit.text(),
         }
-        self.mainwindow.cache.update({"server": connection_params})
+        connection_params_encrypted = connection_params.copy()
+        connection_params_encrypted["password"] = self.mainwindow.cipher.encrypt(connection_params_encrypted["password"])
+        self.mainwindow.cache.update({"server": connection_params_encrypted})
 
         self.connect_thread = sys.modules["ui"].ConnectToRepo(connection_params)
         self.connect_thread.connection_status_signal.connect(self.update_status_label)

@@ -37,7 +37,8 @@ class SyncServer(QtCore.QThread):
 
     def run(self):
         """Establish SCP connection and start syncing scripts and logs."""
-        self.scp_config = self.mainwindow.cache.get("server")
+        self.scp_config = self.mainwindow.cache.get("server").copy()
+        self.scp_config["password"] = self.mainwindow.cipher.decrypt(self.scp_config["password"])
 
         logging.info("Starting SCP synchronization...")
         try:
@@ -212,7 +213,7 @@ class SCPThread(QtCore.QThread):
         repo_data = self.mainwindow.cache.get('server', {})
         self.server_ip = repo_data.get('ip')
         self.username = repo_data.get('username')
-        self.password = repo_data.get('password')
+        self.password = self.mainwindow.cipher.decrypt(repo_data.get('password'))
 
         # If server IP is provided, proceed with the transfer
         if self.server_ip:
@@ -270,7 +271,8 @@ class DeleteRemoteDir(QtCore.QThread):
         self.scp_client = None
 
     def run(self):
-        config = self.mainwindow.cache.get("server")
+        config = self.mainwindow.cache.get("server").copy()
+        config["password"] = self.mainwindow.cipher.decrypt(config["password"])
 
         if not config or not config.get("ip"):
             logging.error("No valid SCP configuration found in cache.")

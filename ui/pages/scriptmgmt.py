@@ -217,13 +217,6 @@ class ScriptsManager(QtWidgets.QWidget):
             self.cache_scripts[self.curr_script_id]["new_icon_path"] = icon_path
             self.script_icon_button.setIcon(QtGui.QIcon(icon_path))
 
-    def add_script(self):
-        """Clears the form for creating a new session."""
-
-        # ...
-
-        pass
-
     def set_active(self, script_id):
         """Handles logic when a script is selected from the list."""
 

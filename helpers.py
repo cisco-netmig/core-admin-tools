@@ -1,12 +1,5 @@
 """
 Helper Utilities
-
-Includes:
-- MiniDB: Simple JSON-backed persistent dictionary
-- SCP: Simplified SCP transfer wrapper using Paramiko
-- Log Parsing: Function to structure logs into savings and logger entries
-- Markdown to HTML: A function to convert markdown content into styled HTML
-- StatusBarHandler: Custom logging handler to emit log messages via a Qt signal
 """
 
 import os
@@ -15,9 +8,97 @@ import json
 import logging
 import datetime
 import markdown
+import keyring
+import getpass
+from cryptography.fernet import Fernet, InvalidToken
 
 from scp import SCPClient
 from paramiko import SSHClient, AutoAddPolicy
+
+
+SERVICE_NAME = "Netmig-At"
+USERNAME = getpass.getuser()
+
+class PasswordCipher:
+    """
+    Handles encryption and decryption of sensitive data using a symmetric Fernet key,
+    which is securely stored and retrieved from the OS keyring.
+
+    Responsibilities:
+    - Automatically generates a new encryption key if one doesn't exist.
+    - Stores the key securely using the `keyring` module.
+    - Encrypts and decrypts strings using Fernet (symmetric authenticated encryption).
+    - Provides functionality to reset or regenerate the encryption key.
+
+    WARNING:
+        Resetting or regenerating the key will render any previously encrypted data unreadable.
+    """
+
+    def __init__(self):
+        self.key = self._get_or_create_key()
+        self.fernet = Fernet(self.key.encode())
+
+    def _get_or_create_key(self) -> str:
+        """
+        Retrieves the encryption key from secure OS storage, or creates and stores a new one if not found.
+        """
+        key = keyring.get_password(SERVICE_NAME, USERNAME)
+        if key:
+            logging.debug("Encryption key retrieved from secure store.")
+            return key
+
+        key = Fernet.generate_key().decode()
+        keyring.set_password(SERVICE_NAME, USERNAME, key)
+        logging.info("New encryption key generated and saved to secure store.")
+        return key
+
+    def encrypt(self, plain_text: str) -> str:
+        """
+        Encrypts plain text using the Fernet key.
+        Returns an empty string if input is empty.
+        """
+        if not plain_text:
+            return ""
+        encrypted = self.fernet.encrypt(plain_text.encode()).decode()
+        logging.debug("Text encrypted successfully.")
+        return encrypted
+
+    def decrypt(self, cipher_text: str) -> str:
+        """
+        Decrypts encrypted text using the Fernet key.
+        Returns an empty string if input is empty.
+        Raises ValueError on decryption error.
+        """
+        if not cipher_text:
+            return ""
+        try:
+            decrypted = self.fernet.decrypt(cipher_text.encode()).decode()
+            logging.debug("Text decrypted successfully.")
+            return decrypted
+        except InvalidToken:
+            logging.error("Decryption failed: Invalid token or corrupted data.")
+            raise ValueError("Decryption failed: invalid key or corrupted data.")
+
+    def reset_key(self):
+        """
+        Deletes the saved key from OS keyring. A new key will be generated on next use.
+        WARNING: This will make previously encrypted data unreadable.
+        """
+        try:
+            keyring.delete_password(SERVICE_NAME, USERNAME)
+            logging.warning("Encryption key deleted from secure store.")
+        except keyring.errors.PasswordDeleteError:
+            logging.warning("No encryption key found or failed to delete.")
+
+    def regenerate_key(self):
+        """
+        Deletes current key and creates a new one.
+        WARNING: This makes existing encrypted data unrecoverable.
+        """
+        self.reset_key()
+        self.key = self._get_or_create_key()
+        self.fernet = Fernet(self.key.encode())
+        logging.info("Encryption key regenerated.")
 
 
 class MiniDB(dict):
@@ -245,3 +326,5 @@ def md_to_html(content: str) -> str:
     </html>
     """
     return styled_html
+
+
