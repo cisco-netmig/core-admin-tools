@@ -1,4 +1,4 @@
-# Netmig Admin Tool (Netmig-At)
+# Netmig Admin Tools (Netmig-At)
 
 **Netmig-At** is the administrative companion tool, designed to help administrators manage script repositories, monitor user activity, and track automation savings across teams.
 
