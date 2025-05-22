@@ -1,10 +1,14 @@
-# Netmig Admin-Tools
+<p align="left">
+  <img src="./ui/resources/icons/netmig-at.ico" alt="Netmig Logo" width="32" style="vertical-align:middle; margin-right:10px;">
+  <span style="font-size:2em; font-weight:bold;vertical-align:middle;">Netmig (Admin-Tools)</span>
+</p>
+
 
 **Netmig-At** is the administrative companion tool, designed to help administrators manage script repositories, monitor user activity, and track automation savings across teams.
 
 ---
 
-## 📌 Key Features
+## 🚀 Key Features
 
 ### 🧰 Script Management
 - Upload new automation scripts directly to the SCP server.
