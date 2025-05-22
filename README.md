@@ -1,12 +1,10 @@
-# Netmig Admin Tools (Netmig-At)
+# Netmig Admin-Tools
 
 **Netmig-At** is the administrative companion tool, designed to help administrators manage script repositories, monitor user activity, and track automation savings across teams.
 
-> ⚙️ Built using Python and PyQt5, Netmig-At provides a clean, intuitive interface for script management and administrative insight.
-
 ---
 
-## 📌 Features
+## 📌 Key Features
 
 ### 🧰 Script Management
 - Upload new automation scripts directly to the SCP server.
@@ -22,30 +20,6 @@
 - Inspect logs of script runs initiated via Netmig.
 - Filter logs by **user**, **level**, **timestamp**, and **module**.
 - Provides insights into usage trends and script-level activity.
-
----
-
-You can install requirements via:
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 🚀 Running the App
-
-```bash
-python netmig-at.py
-```
-
-Ensure your configuration points to the correct SCP server and Netmig script path.
-
----
-
-## 🧩 Related Tools
-
-- [Netmig](https://wwwin-github.cisco.com/sanjeekr/netmig-app): The primary client tool used by users to execute and install/update scripts.
 
 ---
 
