@@ -8,26 +8,26 @@
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
-### 🧰 Script Management
+### Script Management
 - Upload new automation scripts directly to the SCP server.
 - Update or delete existing scripts via a simple GUI form.
 - View complete metadata including name, version, author, tags, requirements, and full script documentation.
 
-### 📊 Savings Dashboard
+### Savings Dashboard
 - Visualize **monthly savings** using bar charts.
 - Analyze **script-wise savings** with interactive pie charts.
 - All time and effort savings are reported in `HH:MM` format and aggregated by month/year.
 
-### 📜 Logging Dashboard
+### Logging Dashboard
 - Inspect logs of script runs initiated via Netmig.
 - Filter logs by **user**, **level**, **timestamp**, and **module**.
 - Provides insights into usage trends and script-level activity.
 
 ---
 
-## 📄 License
+## License
 
 MIT License © 2025 Sanjeev Krishna
 
